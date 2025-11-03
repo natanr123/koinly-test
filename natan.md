@@ -132,6 +132,16 @@ group: {
 }
 ```
 
+**My grouping logic:**
+1. Mark only rows with `Reference Type == 'Trade'` as eligible for grouping (deposits/withdrawals shouldn't be grouped)
+2. Group eligible rows if they occur within 1 second of each other (the `by_date: 1` parameter)
+3. In the process block, map each row type differently:
+   - Credit row → `to_amount`, `to_currency` (what you're receiving)
+   - Debit row → `from_amount`, `from_currency` (what you're sending)
+   - Fee row → `from_amount`, `from_currency`, `label: Txn::COST` (the fee)
+
+Then BaseMapper's `resolve_groups` method automatically merges these 3 rows into a single trade transaction with the fee attached. I learned this by reading the BaseMapper source code around line 520.
+
 ### First Test Failure!
 
 When I ran the test:
