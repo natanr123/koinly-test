@@ -23,4 +23,16 @@ RSpec.describe "Csv Imports", type: :request do
     # this file was created manually from the polonidex order history page
     it_behaves_like 'csv import', 'polonidex-copypaste.csv'
   end
+
+  # Natan spces
+  context "coinsmart" do
+    it_behaves_like 'csv import', 'CoinSmart.csv'
+  end
+
+  context "coinmetro" do
+    it_behaves_like 'csv import', 'coinmetro-xcm.csv'
+    it_behaves_like 'csv import', 'coinmetro-qnt.csv'
+  end
+
+
 end
