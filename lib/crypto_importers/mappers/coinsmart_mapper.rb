@@ -29,16 +29,10 @@ class CoinsmartMapper < BaseMapper
             mapped[:to_amount] = raw['Credit']
             mapped[:to_currency] = raw['Product']
           elsif raw['Debit'].present? && raw['Debit'].clean_d > 0
-            if raw['Transaction Type'] == 'Fee'
-              # Trade fee
-              mapped[:from_amount] = raw['Debit']
-              mapped[:from_currency] = raw['Product']
-              mapped[:label] = Txn::COST
-            else
-              # Sending side of trade
-              mapped[:from_amount] = raw['Debit']
-              mapped[:from_currency] = raw['Product']
-            end
+            # Sending side of trade (or fee)
+            mapped[:from_amount] = raw['Debit']
+            mapped[:from_currency] = raw['Product']
+            mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
           end
         end
       end
