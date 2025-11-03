@@ -1,0 +1,58 @@
+{
+  "name": "Test Wallet",
+  "txn_count": 8,
+  "entry_count": 15,
+  "balances": {
+    "BTC": "0.00000001",
+    "CAD": "0.0015127"
+  },
+  "balance_diff": null,
+  "txns": [
+    {
+      "type": "buy",
+      "count": 4,
+      "first": "2019-10-12 21:35:02 UTC | 35.4377512975 CAD -> 0.00317108 BTC (fee: 0.0000063422 BTC, desc: Trade)",
+      "last": "2019-11-18 10:24:47 UTC | 365.0218420891 CAD -> 6150.94773 ADA (fee: 24.438190887 ADA, desc: Trade)"
+    },
+    {
+      "type": "crypto_withdrawal",
+      "count": 2,
+      "first": "2019-10-13 07:34:46 UTC | Withdraw 0.00875353 BTC (desc: Other)",
+      "last": "2019-11-19 11:43:08 UTC | Withdraw 12194.65725262 ADA (desc: Other)"
+    },
+    {
+      "type": "fiat_deposit",
+      "count": 2,
+      "first": "2019-10-06 06:01:55 UTC | Deposit 97.5 CAD (desc: Other)",
+      "last": "2019-11-17 13:31:55 UTC | Deposit 725.0 CAD (desc: Other)"
+    }
+  ],
+  "labeled_txns": [
+    [
+
+    ]
+  ],
+  "txn_with_fee": {
+    "type": "with fee",
+    "count": 3,
+    "first": "2019-10-12 21:35:02 UTC | 35.4377512975 CAD -> 0.00317108 BTC (fee: 0.0000063422 BTC, desc: Trade)",
+    "last": "2019-11-18 10:24:47 UTC | 365.0218420891 CAD -> 6150.94773 ADA (fee: 24.438190887 ADA, desc: Trade)"
+  },
+  "txn_with_net_worth": null,
+  "txn_with_desc": {
+    "type": "with desc",
+    "count": 8,
+    "first": "2019-10-06 06:01:55 UTC | Deposit 97.5 CAD (desc: Other)",
+    "last": "2019-11-19 11:43:08 UTC | Withdraw 12194.65725262 ADA (desc: Other)"
+  },
+  "csv_import": {
+    "total_count": 8,
+    "skipped_count": 0,
+    "duplicate_count": 0,
+    "error_count": 0,
+    "success_count": 8,
+    "bad_rows": [
+
+    ]
+  }
+}

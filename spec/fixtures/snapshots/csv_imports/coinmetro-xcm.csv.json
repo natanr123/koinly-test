@@ -1,0 +1,75 @@
+{
+  "name": "Test Wallet",
+  "txn_count": 80,
+  "entry_count": 162,
+  "balances": {
+    "EUR": "-6527.85879625",
+    "XCM": "993719.3216725"
+  },
+  "balance_diff": null,
+  "txns": [
+    {
+      "type": "buy",
+      "count": 64,
+      "first": "2019-02-12 19:25:41 UTC | 703.0 EUR -> 37000.0 XCM (desc: Order 48b1f0d8442a3a83)",
+      "last": "2019-08-05 07:17:04 UTC | 1494.96 EUR -> 36461.5679625 XCM (fee: 13.7 XCM, desc: Order 9299c57368fb4f00)"
+    },
+    {
+      "type": "crypto_deposit",
+      "count": 1,
+      "first": "2019-02-01 14:17:29 UTC | Deposit 216172.0 XCM (desc: TGE - 5c546e614dceb8c62af200c6 - completed)",
+      "last": false
+    },
+    {
+      "type": "fiat_deposit",
+      "count": 3,
+      "first": "2019-02-11 10:16:42 UTC | Deposit 2999.0 EUR (desc: Deposit 5c615996c18e6a7039427a68 - completed)",
+      "last": "2019-08-02 11:21:53 UTC | Deposit 8980.0 EUR (desc: Deposit 5d4446d26a4e9d27133fe37b - completed)"
+    },
+    {
+      "type": "fiat_withdrawal",
+      "count": 3,
+      "first": "2019-02-11 10:16:42 UTC | Withdraw 1.0 EUR (label: cost, desc: Fee)",
+      "last": "2019-08-02 11:21:53 UTC | Withdraw 20.0 EUR (label: cost, desc: Fee)"
+    },
+    {
+      "type": "sell",
+      "count": 9,
+      "first": "2019-06-07 19:23:20 UTC | 15.7 XCM -> 1.573 EUR (desc: Order 91794200133c9ca7)",
+      "last": "2019-06-12 08:56:53 UTC | 8675.539 XCM -> 841.76320375 EUR (fee: 0.632 EUR, desc: Order b2a677ad8cb4b86f)"
+    }
+  ],
+  "labeled_txns": [
+    [
+      {
+        "type": "cost",
+        "count": 3,
+        "first": "2019-02-11 10:16:42 UTC | Withdraw 1.0 EUR (label: cost, desc: Fee)",
+        "last": "2019-08-02 11:21:53 UTC | Withdraw 20.0 EUR (label: cost, desc: Fee)"
+      }
+    ]
+  ],
+  "txn_with_fee": {
+    "type": "with fee",
+    "count": 9,
+    "first": "2019-06-12 08:54:03 UTC | 111.096 EUR -> 1144.337965875 XCM (fee: 0.429 XCM, desc: Order d74b497c29b2ab96)",
+    "last": "2019-08-05 07:17:04 UTC | 1494.96 EUR -> 36461.5679625 XCM (fee: 13.7 XCM, desc: Order 9299c57368fb4f00)"
+  },
+  "txn_with_net_worth": null,
+  "txn_with_desc": {
+    "type": "with desc",
+    "count": 80,
+    "first": "2019-02-01 14:17:29 UTC | Deposit 216172.0 XCM (desc: TGE - 5c546e614dceb8c62af200c6 - completed)",
+    "last": "2019-08-05 07:17:04 UTC | 1494.96 EUR -> 36461.5679625 XCM (fee: 13.7 XCM, desc: Order 9299c57368fb4f00)"
+  },
+  "csv_import": {
+    "total_count": 77,
+    "skipped_count": 0,
+    "duplicate_count": 0,
+    "error_count": 0,
+    "success_count": 80,
+    "bad_rows": [
+
+    ]
+  }
+}
