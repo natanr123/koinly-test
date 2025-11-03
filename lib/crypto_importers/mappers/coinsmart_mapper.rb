@@ -9,11 +9,10 @@ class CoinsmartMapper < BaseMapper
         date: 'Time Stamp',
         currency: 'Product',
       },
-      # Note: Although withdrawal rows always come with a separate fee row,
-      # there's no reliable way to group them. The timestamps are inconsistent:
-      # - BTC withdrawal: fee is 0.005 seconds apart (same second)
-      # - ADA withdrawal: fee is ~12 seconds apart
-      # Therefore, withdrawal fees are kept as separate withdrawal transactions.
+      # Note: Withdrawal rows always come with a separate fee row, but we can't
+      # reliably group them due to inconsistent timestamps (0.005s to 12s apart).
+      # Trade fees use Txn::COST label (line 42) to merge with the main trade.
+      # Withdrawal fees are kept as separate withdrawal transactions.
       group: {
         by_date: 1,
         eligible: ->(mapped, row) { row['Reference Type'] == 'Trade' },
@@ -37,6 +36,7 @@ class CoinsmartMapper < BaseMapper
             # Sending side of trade (or fee)
             mapped[:from_amount] = raw['Debit']
             mapped[:from_currency] = raw['Product']
+            # Label trade fees with Txn::COST so resolve_groups merges them into the trade
             mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
           end
         end
