@@ -9,6 +9,11 @@ class CoinsmartMapper < BaseMapper
         date: 'Time Stamp',
         currency: 'Product',
       },
+      # Note: Although withdrawal rows always come with a separate fee row,
+      # there's no reliable way to group them. The timestamps are inconsistent:
+      # - BTC withdrawal: fee is 0.005 seconds apart (same second)
+      # - ADA withdrawal: fee is ~12 seconds apart
+      # Therefore, withdrawal fees are kept as separate withdrawal transactions.
       group: {
         by_date: 1,
         eligible: ->(mapped, row) { row['Reference Type'] == 'Trade' },
