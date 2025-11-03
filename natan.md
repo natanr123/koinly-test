@@ -203,6 +203,64 @@ end
 
 **Result:** Tests passed! Balances were correct! 9 transactions, 0 errors.
 
+### Refactoring for Clarity
+
+After getting it working, I took a step back and looked at my code. I had nested if statements checking Credit/Debit first, then Reference Type. But when I looked at the CSV more carefully, I realized **Reference Type is the primary classifier**:
+
+- Deposit
+- Withdraw
+- Trade
+
+**My initial approach:**
+```ruby
+if Credit.present?
+  if Reference Type == 'Trade'
+    # ...
+  else
+    # ...
+  end
+end
+if Debit.present?
+  if Transaction Type == 'Fee'
+    if Reference Type == 'Trade'
+      # ...
+```
+
+This was hard to follow!
+
+**Better approach - case statement on Reference Type:**
+```ruby
+case raw['Reference Type']
+when 'Deposit'
+  mapped[:amount] = raw['Credit']
+
+when 'Withdraw'
+  mapped[:amount] = -raw['Debit'].clean_d
+
+when 'Trade'
+  if raw['Credit'].present?
+    # Receiving side
+    mapped[:to_amount] = raw['Credit']
+    mapped[:to_currency] = raw['Product']
+  elsif raw['Debit'].present?
+    if raw['Transaction Type'] == 'Fee'
+      # Trade fee
+      mapped[:label] = Txn::COST
+    end
+    mapped[:from_amount] = raw['Debit']
+    mapped[:from_currency] = raw['Product']
+  end
+end
+```
+
+**Why this is better:**
+- Structure matches the business logic (3 transaction types)
+- Easier to read - each case is isolated
+- Each branch is clear about what it handles
+- Still handles all the edge cases (fees, Credit/Debit)
+
+This reminded me of the 75/25 rule - understanding the data structure led to cleaner code!
+
 ## Step 4: CoinMetro Mapper - The Duplicate Row Problem
 
 ### Initial Approach

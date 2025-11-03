@@ -14,46 +14,31 @@ class CoinsmartMapper < BaseMapper
         eligible: ->(mapped, row) { row['Reference Type'] == 'Trade' },
       },
       process: ->(mapped, raw, _) do
-        puts '------------------------------------------'
-        puts 'rawrawrawrawraw'
-        puts raw
-        puts 'mappedmappedmappedmappedmapped'
-        puts mapped
-
-
-        # Skip total/summary rows
         mapped[:skip] = true if raw['Product']&.match(/^Total/)
 
-        # Handle Credit (incoming)
-        if raw['Credit'].present? && raw['Credit'].clean_d > 0
-          if raw['Reference Type'] == 'Trade'
+        case raw['Reference Type']
+        when 'Deposit'
+          mapped[:amount] = raw['Credit']
+
+        when 'Withdraw'
+          mapped[:amount] = -raw['Debit'].clean_d
+
+        when 'Trade'
+          if raw['Credit'].present? && raw['Credit'].clean_d > 0
+            # Receiving side of trade
             mapped[:to_amount] = raw['Credit']
             mapped[:to_currency] = raw['Product']
-          else
-            # Deposit
-            mapped[:amount] = raw['Credit']
-          end
-        end
-
-        # Handle Debit (outgoing)
-        if raw['Debit'].present? && raw['Debit'].clean_d > 0
-          if raw['Transaction Type'] == 'Fee'
-            if raw['Reference Type'] == 'Trade'
-              # Trade fee - mark as fee transaction for grouping
+          elsif raw['Debit'].present? && raw['Debit'].clean_d > 0
+            if raw['Transaction Type'] == 'Fee'
+              # Trade fee
               mapped[:from_amount] = raw['Debit']
               mapped[:from_currency] = raw['Product']
               mapped[:label] = Txn::COST
             else
-              # Withdrawal fee - will be added to withdrawal amount
-              mapped[:amount] = -raw['Debit'].clean_d
+              # Sending side of trade
+              mapped[:from_amount] = raw['Debit']
+              mapped[:from_currency] = raw['Product']
             end
-          elsif raw['Reference Type'] == 'Trade'
-            # Trade - sending currency
-            mapped[:from_amount] = raw['Debit']
-            mapped[:from_currency] = raw['Product']
-          else
-            # Withdrawal
-            mapped[:amount] = -raw['Debit'].clean_d
           end
         end
       end
