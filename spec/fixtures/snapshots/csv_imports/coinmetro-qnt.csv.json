@@ -1,0 +1,46 @@
+{
+  "name": "Test Wallet",
+  "txn_count": 94,
+  "entry_count": 275,
+  "balances": {
+    "EUR": "-6243.38",
+    "QNT": "1610.3184443"
+  },
+  "balance_diff": null,
+  "txns": [
+    {
+      "type": "buy",
+      "count": 94,
+      "first": "2020-03-31 14:46:42 UTC | 65.95 EUR -> 19.1100708 QNT (fee: 0.0191 QNT, desc: Order 5882f6f4af0466ed, importer_tag: coinmetro)",
+      "last": "2020-04-03 12:28:10 UTC | 8.68 EUR -> 1.8662319 QNT (fee: 0.00187 QNT, desc: Order fca2ff7581dea1ef, importer_tag: coinmetro)"
+    }
+  ],
+  "labeled_txns": [
+    [
+
+    ]
+  ],
+  "txn_with_fee": {
+    "type": "with fee",
+    "count": 87,
+    "first": "2020-03-31 14:46:42 UTC | 65.95 EUR -> 19.1100708 QNT (fee: 0.0191 QNT, desc: Order 5882f6f4af0466ed, importer_tag: coinmetro)",
+    "last": "2020-04-03 12:28:10 UTC | 8.68 EUR -> 1.8662319 QNT (fee: 0.00187 QNT, desc: Order fca2ff7581dea1ef, importer_tag: coinmetro)"
+  },
+  "txn_with_net_worth": null,
+  "txn_with_desc": {
+    "type": "with desc",
+    "count": 94,
+    "first": "2020-03-31 14:46:42 UTC | 65.95 EUR -> 19.1100708 QNT (fee: 0.0191 QNT, desc: Order 5882f6f4af0466ed, importer_tag: coinmetro)",
+    "last": "2020-04-03 12:28:10 UTC | 8.68 EUR -> 1.8662319 QNT (fee: 0.00187 QNT, desc: Order fca2ff7581dea1ef, importer_tag: coinmetro)"
+  },
+  "csv_import": {
+    "total_count": 94,
+    "skipped_count": 0,
+    "duplicate_count": 0,
+    "error_count": 0,
+    "success_count": 94,
+    "bad_rows": [
+
+    ]
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "name": "Test Wallet",
+  "txn_count": 9,
+  "entry_count": 15,
+  "balances": {
+    "BTC": "0.00000001",
+    "CAD": "0.0015127"
+  },
+  "balance_diff": null,
+  "txns": [
+    {
+      "type": "buy",
+      "count": 3,
+      "first": "2019-10-13 00:35:02 UTC | 97.3684872975 CAD -> 0.00877108 BTC (fee: 0.0000175422 BTC, importer_tag: coinsmart)",
+      "last": "2019-11-18 12:24:47 UTC | 360.1081579105 CAD -> 6068.14771351 ADA (fee: 12.136295427 ADA, importer_tag: coinsmart)"
+    },
+    {
+      "type": "crypto_withdrawal",
+      "count": 4,
+      "first": "2019-10-13 10:34:46 UTC | Withdraw 0.0005 BTC (importer_tag: coinsmart)",
+      "last": "2019-11-19 13:43:08 UTC | Withdraw 0.3 ADA (importer_tag: coinsmart)"
+    },
+    {
+      "type": "fiat_deposit",
+      "count": 2,
+      "first": "2019-10-06 09:01:55 UTC | Deposit 97.5 CAD (importer_tag: coinsmart)",
+      "last": "2019-11-17 15:31:55 UTC | Deposit 725.0 CAD (importer_tag: coinsmart)"
+    }
+  ],
+  "labeled_txns": [
+    [
+
+    ]
+  ],
+  "txn_with_fee": {
+    "type": "with fee",
+    "count": 3,
+    "first": "2019-10-13 00:35:02 UTC | 97.3684872975 CAD -> 0.00877108 BTC (fee: 0.0000175422 BTC, importer_tag: coinsmart)",
+    "last": "2019-11-18 12:24:47 UTC | 360.1081579105 CAD -> 6068.14771351 ADA (fee: 12.136295427 ADA, importer_tag: coinsmart)"
+  },
+  "txn_with_net_worth": null,
+  "txn_with_desc": null,
+  "csv_import": {
+    "total_count": 21,
+    "skipped_count": 0,
+    "duplicate_count": 0,
+    "error_count": 3,
+    "success_count": 9,
+    "bad_rows": [
+      {
+        "id": 18,
+        "row": {
+          "": "Total CAD",
+          "Credit": "$822.50",
+          "Debit": "$822.50",
+          "Transaction Type": "Current Balance",
+          "Reference Type": "$0.00",
+          "Product": null,
+          "Balance": null,
+          "Time Stamp": null,
+          "File Row #": 18
+        },
+        "message": "date is invalid"
+      },
+      {
+        "id": 19,
+        "row": {
+          "": "Total ADA",
+          "Credit": "12219.09544351",
+          "Debit": "12219.095443507",
+          "Transaction Type": "Current Balance",
+          "Reference Type": "2.98e-09",
+          "Product": null,
+          "Balance": null,
+          "Time Stamp": null,
+          "File Row #": 19
+        },
+        "message": "date is invalid"
+      },
+      {
+        "id": 20,
+        "row": {
+          "": "Total BTC",
+          "Credit": "0.00877108",
+          "Debit": "0.00877107216",
+          "Transaction Type": "Current Balance",
+          "Reference Type": "7.84e-09",
+          "Product": null,
+          "Balance": null,
+          "Time Stamp": null,
+          "File Row #": 20
+        },
+        "message": "date is invalid"
+      }
+    ]
+  }
+}
