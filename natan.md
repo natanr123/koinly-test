@@ -31,28 +31,30 @@ I opened this file first and immediately noticed something interesting:
 **The first challenge:** Understanding how trades work here.
 
 I started by looking at the Balance column to understand the flow:
-- Row with Balance `12194.65725262300` → receiving 6068 ADA
-- Next row Balance `6126.50953911298` → losing 12.13 ADA (fee)
-- Next row Balance `0.00151270282256` → this is CAD! Sending 360.10 CAD
+- Row with Balance `12194.65725262300` → receiving 6068 ADA (timestamp: .891)
+- Next row Balance `6126.50953911298` → losing 12.13 ADA (fee) (timestamp: .890)
+- Next row Balance `0.00151270282256` → this is CAD! Sending 360.10 CAD (timestamp: .890)
 
-Wait, these are all related! Looking at the timestamps: `2019/11/18 12:24:47.890` - they're all the EXACT same time (down to milliseconds).
+Wait, these are all related! Looking at the timestamps: `2019/11/18 12:24:47` - they all happen within the same second (milliseconds .890 and .891). They're practically simultaneous!
 
 Then I looked at the columns more carefully:
-1. Row 1: Credit = 6068 ADA, `Transaction Type = Trade`, `Reference Type = Trade`
-2. Row 2: Debit = 12.13 ADA, `Transaction Type = Fee`, `Reference Type = Trade`
-3. Row 3: Debit = 360.10 CAD, `Transaction Type = Trade`, `Reference Type = Trade`
+1. Row 1: Credit = 6068 ADA, `Transaction Type = Trade`, `Reference Type = Trade`, Time: .891
+2. Row 2: Debit = 12.13 ADA, `Transaction Type = Fee`, `Reference Type = Trade`, Time: .890
+3. Row 3: Debit = 360.10 CAD, `Transaction Type = Trade`, `Reference Type = Trade`, Time: .890
 
 **My realization:** A single trade is split across 3 separate CSV rows!
 - All have `Reference Type = Trade` (this is the key identifier!)
-- All have the same timestamp
+- All happen within the same second (milliseconds differ by only 1ms - .890 vs .891)
 - One has Credit (what you receive)
-- One has Debit + Fee type (the trading fee)
+- One has Debit + Transaction Type = Fee (the trading fee)
 - One has Debit (what you send)
 
 This meant I needed to:
-1. Identify rows that belong together (same timestamp + Reference Type = Trade)
+1. Identify rows that belong together (within 1 second of each other + Reference Type = Trade)
 2. Group them into a single trade transaction
 3. Make sure the fee row is recognized as a fee, not a separate withdrawal
+
+This also explained why I needed `by_date: 1` - it groups transactions within 1 second. If I used exact timestamp matching, it would fail because of the millisecond differences!
 
 ### CoinMetro files
 
