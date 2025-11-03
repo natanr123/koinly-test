@@ -28,13 +28,13 @@ I opened this file first and immediately noticed something interesting:
 - The Balance column shows running balance
 - At the bottom, there are "Total" rows that I'd need to skip
 
-**The first challenge:** Understanding how trades work here. I noticed that for a single trade, there were FOUR rows:
-1. Credit row for the currency you're buying (ADA)
-2. Fee row for that currency
-3. Debit row for the currency you're selling (CAD)
-4. Fee row for that side too (but sometimes missing)
+**The first challenge:** Understanding how trades work here. I noticed that looking at the timestamps, multiple rows had the exact same time (down to milliseconds). For example, at `2019/11/18 12:24:47.890`, there were THREE rows:
 
-Wait, that didn't make sense. Let me look at the timestamps... they're all within 1 second! So these need to be grouped together.
+1. Credit row for the currency you're buying (ADA) - `Reference Type: Trade`
+2. Fee row for that currency - `Transaction Type: Fee, Reference Type: Trade`
+3. Debit row for the currency you're selling (CAD) - `Reference Type: Trade`
+
+So a single trade is split across 3 separate CSV rows! This meant I needed to group them together to create one complete trade transaction in the system.
 
 ### CoinMetro files
 
