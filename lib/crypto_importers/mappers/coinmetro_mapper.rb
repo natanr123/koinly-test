@@ -15,56 +15,56 @@ class CoinmetroMapper < BaseMapper
         fees = raw['Fees'].clean_d.abs
         other_amount = raw['Other Amount'].clean_d
 
+        # Handle deposits
         if raw['Description']&.match(/Deposit/)
-          # Deposit transaction
           mapped[:to_amount] = amount
           mapped[:to_currency] = raw['Currency']
-          if fees > 0
-            mapped[:fee_amount] = fees
-            mapped[:fee_currency] = raw['Currency']
+          mapped[:fee_amount] = fees if fees > 0
+          mapped[:fee_currency] = raw['Currency'] if fees > 0
+          return
+        end
+
+        # Handle TGE (Token Generation Event)
+        if raw['Description']&.match(/TGE/)
+          mapped[:to_amount] = amount
+          mapped[:to_currency] = raw['Currency']
+          return
+        end
+
+        # Handle trades (Orders)
+        if raw['Description']&.match(/Order/)
+          # Skip duplicate row in xcm file (negative Amount with positive Other Amount)
+          if amount < 0 && other_amount > 0
+            mapped[:skip] = true
+            return
           end
-        elsif raw['Description']&.match(/Order/)
-          # Trade transaction
+
+          # Map trade (works for both xcm single row and qnt file)
           if amount > 0
-            # Buying Currency with Other Currency
             mapped[:to_amount] = amount
             mapped[:to_currency] = raw['Currency']
             mapped[:from_amount] = other_amount.abs
             mapped[:from_currency] = raw['Other Currency']
-            if fees > 0
-              mapped[:fee_amount] = fees
-              mapped[:fee_currency] = raw['Currency']
-            end
           else
-            # Selling Currency for Other Currency
-            # Skip this row if we have both sides (xcm file), use only the positive Amount row
-            mapped[:skip] = true if other_amount > 0
-
-            # If this is the only row (qnt file where Other Amount is negative)
-            if other_amount < 0
-              mapped[:from_amount] = amount.abs
-              mapped[:from_currency] = raw['Currency']
-              mapped[:to_amount] = other_amount.abs
-              mapped[:to_currency] = raw['Other Currency']
-              if fees > 0
-                mapped[:fee_amount] = fees
-                mapped[:fee_currency] = raw['Currency']
-              end
-            end
+            # Both negative (edge case)
+            mapped[:from_amount] = amount.abs
+            mapped[:from_currency] = raw['Currency']
+            mapped[:to_amount] = other_amount.abs
+            mapped[:to_currency] = raw['Other Currency']
           end
-        elsif raw['Description']&.match(/TGE|Airdrop/)
-          # Token generation event or airdrop - treat as deposit
+
+          mapped[:fee_amount] = fees if fees > 0
+          mapped[:fee_currency] = raw['Currency'] if fees > 0
+          return
+        end
+
+        # Unknown transaction type - treat as deposit/withdrawal based on sign
+        if amount > 0
           mapped[:to_amount] = amount
           mapped[:to_currency] = raw['Currency']
         else
-          # Unknown transaction type - treat as deposit/withdrawal
-          if amount > 0
-            mapped[:to_amount] = amount
-            mapped[:to_currency] = raw['Currency']
-          else
-            mapped[:from_amount] = amount.abs
-            mapped[:from_currency] = raw['Currency']
-          end
+          mapped[:from_amount] = amount.abs
+          mapped[:from_currency] = raw['Currency']
         end
       end
     }
