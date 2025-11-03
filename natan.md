@@ -28,13 +28,31 @@ I opened this file first and immediately noticed something interesting:
 - The Balance column shows running balance
 - At the bottom, there are "Total" rows that I'd need to skip
 
-**The first challenge:** Understanding how trades work here. I noticed that looking at the timestamps, multiple rows had the exact same time (down to milliseconds). For example, at `2019/11/18 12:24:47.890`, there were THREE rows:
+**The first challenge:** Understanding how trades work here.
 
-1. Credit row for the currency you're buying (ADA) - `Reference Type: Trade`
-2. Fee row for that currency - `Transaction Type: Fee, Reference Type: Trade`
-3. Debit row for the currency you're selling (CAD) - `Reference Type: Trade`
+I started by looking at the Balance column to understand the flow:
+- Row with Balance `12194.65725262300` → receiving 6068 ADA
+- Next row Balance `6126.50953911298` → losing 12.13 ADA (fee)
+- Next row Balance `0.00151270282256` → this is CAD! Sending 360.10 CAD
 
-So a single trade is split across 3 separate CSV rows! This meant I needed to group them together to create one complete trade transaction in the system.
+Wait, these are all related! Looking at the timestamps: `2019/11/18 12:24:47.890` - they're all the EXACT same time (down to milliseconds).
+
+Then I looked at the columns more carefully:
+1. Row 1: Credit = 6068 ADA, `Transaction Type = Trade`, `Reference Type = Trade`
+2. Row 2: Debit = 12.13 ADA, `Transaction Type = Fee`, `Reference Type = Trade`
+3. Row 3: Debit = 360.10 CAD, `Transaction Type = Trade`, `Reference Type = Trade`
+
+**My realization:** A single trade is split across 3 separate CSV rows!
+- All have `Reference Type = Trade` (this is the key identifier!)
+- All have the same timestamp
+- One has Credit (what you receive)
+- One has Debit + Fee type (the trading fee)
+- One has Debit (what you send)
+
+This meant I needed to:
+1. Identify rows that belong together (same timestamp + Reference Type = Trade)
+2. Group them into a single trade transaction
+3. Make sure the fee row is recognized as a fee, not a separate withdrawal
 
 ### CoinMetro files
 
