@@ -15,6 +15,14 @@ class CoinmetroMapper < BaseMapper
         fees = raw['Fees'].clean_d.abs
         other_amount = raw['Other Amount'].clean_d
 
+        # Skip trades with negative Amount because each trade appears
+        # twice in the CSV - once from the seller's side and once from the buyer's side.
+        # We only process the buyer's side (positive Amount) to avoid duplicates.
+        if raw['Description']&.match(/Order/) && amount < 0 && other_amount > 0
+          mapped[:skip] = true
+          return
+        end
+
         # Handle deposits
         if raw['Description']&.match(/Deposit/)
           mapped[:to_amount] = amount
@@ -32,27 +40,12 @@ class CoinmetroMapper < BaseMapper
         end
 
         # Handle trades (Orders)
+        # After the guard clause, we only process rows with positive Amount
         if raw['Description']&.match(/Order/)
-          # Skip duplicate row in xcm file (negative Amount with positive Other Amount)
-          if amount < 0 && other_amount > 0
-            mapped[:skip] = true
-            return
-          end
-
-          # Map trade (works for both xcm single row and qnt file)
-          if amount > 0
-            mapped[:to_amount] = amount
-            mapped[:to_currency] = raw['Currency']
-            mapped[:from_amount] = other_amount.abs
-            mapped[:from_currency] = raw['Other Currency']
-          else
-            # Both negative (edge case)
-            mapped[:from_amount] = amount.abs
-            mapped[:from_currency] = raw['Currency']
-            mapped[:to_amount] = other_amount.abs
-            mapped[:to_currency] = raw['Other Currency']
-          end
-
+          mapped[:to_amount] = amount
+          mapped[:to_currency] = raw['Currency']
+          mapped[:from_amount] = other_amount.abs
+          mapped[:from_currency] = raw['Other Currency']
           mapped[:fee_amount] = fees if fees > 0
           mapped[:fee_currency] = raw['Currency'] if fees > 0
           return
