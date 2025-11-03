@@ -17,8 +17,8 @@
     {
       "type": "crypto_withdrawal",
       "count": 4,
-      "first": "2019-10-13 10:34:46 UTC | Withdraw 0.0005 BTC (importer_tag: coinsmart)",
-      "last": "2019-11-19 13:43:08 UTC | Withdraw 0.3 ADA (importer_tag: coinsmart)"
+      "first": "2019-10-13 10:34:46 UTC | Withdraw 0.0005 BTC (label: cost, importer_tag: coinsmart)",
+      "last": "2019-11-19 13:43:08 UTC | Withdraw 0.3 ADA (label: cost, importer_tag: coinsmart)"
     },
     {
       "type": "fiat_deposit",
@@ -29,7 +29,12 @@
   ],
   "labeled_txns": [
     [
-
+      {
+        "type": "cost",
+        "count": 2,
+        "first": "2019-10-13 10:34:46 UTC | Withdraw 0.0005 BTC (label: cost, importer_tag: coinsmart)",
+        "last": "2019-11-19 13:43:08 UTC | Withdraw 0.3 ADA (label: cost, importer_tag: coinsmart)"
+      }
     ]
   ],
   "txn_with_fee": {

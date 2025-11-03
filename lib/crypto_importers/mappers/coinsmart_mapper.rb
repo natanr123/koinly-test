@@ -26,6 +26,8 @@ class CoinsmartMapper < BaseMapper
 
         when 'Withdraw'
           mapped[:amount] = -raw['Debit'].clean_d
+          # Label withdrawal fees so users can identify them (won't group, just labels them)
+          mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
 
         when 'Trade'
           if raw['Credit'].present? && raw['Credit'].clean_d > 0
