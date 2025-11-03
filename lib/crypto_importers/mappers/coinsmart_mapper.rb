@@ -14,6 +14,13 @@ class CoinsmartMapper < BaseMapper
         eligible: ->(mapped, row) { row['Reference Type'] == 'Trade' },
       },
       process: ->(mapped, raw, _) do
+        puts '------------------------------------------'
+        puts 'rawrawrawrawraw'
+        puts raw
+        puts 'mappedmappedmappedmappedmapped'
+        puts mapped
+
+
         # Skip total/summary rows
         mapped[:skip] = true if raw['Product']&.match(/^Total/)
 
