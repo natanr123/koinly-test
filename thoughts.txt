@@ -1,0 +1,10 @@
+My thought process:
+- I added the new CSV files and created the simple specs.
+- I created naive mapper classes and saw the tests failing.
+- I analysed the CoinSmart.csv and saw I needed to group the trades by time. I also considered grouping the withdrawals with their fees but decided that it is better to leave the withdrawal fees as separate transactions.
+- I also needed to use the process callback to handle custom logic like skipping total lines, and tests passed.
+- I continued to analyse the coinmetro-xcm.csv file and saw that orders are shown twice - once from the seller side and once from the buyer side.
+- I added a guard clause in the process callback to skip orders with negative amount to avoid duplicate transactions.
+- I also added custom logic to handle the mapping based on the description column, and tests passed.
+- I continued to analyse coinmetro-qnt.csv and saw that it did not have the duplication issue. However, all the amounts were positive so the guard clause would have no effect. The headers were similar to coinmetro-xcm.csv so no other changes were needed.
+- I ran all the tests and they passed and sanity checked the dump/transactions.txt files.
