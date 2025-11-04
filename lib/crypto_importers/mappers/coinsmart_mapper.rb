@@ -9,10 +9,10 @@ class CoinsmartMapper < BaseMapper
         date: 'Time Stamp',
         currency: 'Product',
       },
-      # Note: Withdrawal rows always come with a separate fee row, but we can't
-      # reliably group them due to inconsistent timestamps (0.005s to 12s apart).
-      # Trade fees use Txn::COST label (line 42) to merge with the main trade.
-      # Withdrawal fees are kept as separate withdrawal transactions.
+      # Note: Withdrawal rows always come with a separate fee row in the provided CSV.
+      # However, it is ambiguous whether the fee for withdrawal should be in the same transaction.
+      # Also, it has hard to do it reliably due to inconsistent timestamps (0.005s to 12s apart).
+      # So withdrawal fees are kept as separate withdrawal transactions with a Txn::COST label.
       group: {
         by_date: 1,
         eligible: ->(mapped, row) { row['Reference Type'] == 'Trade' },
