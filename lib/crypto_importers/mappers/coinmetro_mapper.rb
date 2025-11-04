@@ -15,12 +15,14 @@ class CoinmetroMapper < BaseMapper
         fees = raw['Fees'].clean_d.abs
         other_amount = raw['Other Amount'].clean_d
 
-        # Skip trades with negative Amount because each trade appears
-        # twice in the CSV - once from the seller's side and once from the buyer's side.
-        # We only process the buyer's side (positive Amount) to avoid duplicates.
-        # Note: We use skip instead of grouping by Order ID (Description) because both
-        # rows contain the full trade information. Grouping would sum amounts incorrectly
-        # and lose fee information during the merge.
+        # Skip trades with negative Amount to handle duplicate rows in coinmetro-xcm.csv.
+        # XCM file: Each trade appears twice (seller + buyer sides). One row has negative
+        # Amount with positive Other Amount, the other has positive Amount with negative
+        # Other Amount. We only process the buyer's side (positive Amount) to avoid duplicates.
+        # QNT file: All trades have positive Amount, so this guard clause never triggers.
+        # When the same Order ID appears multiple times in QNT, those are partial fills, not duplicates.
+        # Note: We use skip instead of grouping by Order ID because both rows in XCM contain
+        # the full trade information. Grouping would sum amounts incorrectly and lose fee information.
         if raw['Description']&.match(/Order/) && amount < 0 && other_amount > 0
           mapped[:skip] = true
 
