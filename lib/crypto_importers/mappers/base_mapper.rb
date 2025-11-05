@@ -504,12 +504,12 @@ class BaseMapper
     else
       raise "must specify group identifier, either date or hash"
     end
-    # puts "groupsgroupsgroupsgroups"
-    # puts groups
     # return both ineligible and grouped txns
-    puts "paramsparamsparams"
-    puts params
-    (rows - groupable) + groups.map { |group| resolve_groups(group, params[:on_conflict]) }.flatten
+    some = (rows - groupable)
+    gs = groups.map do |group|
+      resolve_groups(group, params[:on_conflict])
+    end
+    some + gs.flatten
   end
 
   def group_by_date_intervals(rows, interval)
@@ -530,9 +530,14 @@ class BaseMapper
   end
 
   def resolve_groups(group, on_conflict)
+    puts 'ggggggggggggggggggggggggggg'
+    puts group
     fee = group.select { |x| x[:label] == Txn::COST }
     from = group.select { |x| x[:from_currency].present? && x[:label] != Txn::COST }
     to = group.select { |x| x[:to_currency].present? }
+
+    puts "fffffff"
+    puts fee
 
     if (group[-1][:date].to_i - group[0][:date].to_i) > 2.days
       log_error("group dates are too far apart", mapping: mapping[:id], group: group.map { |x| x[:external_data] }.take(5))
