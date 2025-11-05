@@ -255,7 +255,6 @@ class BaseMapper
   end
 
   def handle_deposits_and_withdrawals(row, raw_row)
-    puts 'handle_deposits_and_withdrawalshandle_deposits_and_withdrawalshandle_deposits_and_withdrawalshandle_deposits_and_withdrawals'
     if row[:amount].present? && row[:currency].present?
       if row[:amount].clean_d > 0
         row[:to_currency] = row.delete(:currency)
