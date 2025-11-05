@@ -1,0 +1,21 @@
+
+Hi Natan,
+
+Thanks for the work so far. The data is being imported correctly, which is great.
+
+To move forward, we’d like to ask you to refactor your solution using the DSL more extensively.
+
+What went good
+
+Data is imported correctly
+What should be improved to proceed forward
+
+We expect candidates to use the DSL very extensively. A lot of the code could have been replaced by using DSL and built-in functionalities (i.e., grouping)
+There's too much custom code. We value simple solutions with (almost) no custom code - try reducing it to the bare minimum.
+Looking forward!
+
+Best,
+
+Amal
+
+Recruitment at Koinly
