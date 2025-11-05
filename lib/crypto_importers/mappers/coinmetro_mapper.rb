@@ -39,6 +39,11 @@ class CoinmetroMapper < BaseMapper
       # },
 
       process: ->(mapped, raw, _) do
+        if !(raw['Description']&.match(/Order/))
+
+          return mapped
+
+        end
 
         amount = raw['Amount'].clean_d
         fees = raw['Fees'].clean_d.abs
