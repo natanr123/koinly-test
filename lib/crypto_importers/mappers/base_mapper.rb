@@ -266,6 +266,7 @@ class BaseMapper
       end
     end
 
+
     # handle deposit or withdrawal fees
     unless row[:fee_amount].clean_d.zero?
       create_separate_fee_txn = false
@@ -276,11 +277,14 @@ class BaseMapper
           row[:from_amount] = row[:from_amount].clean_d.abs + row[:fee_amount].clean_d.abs
           row.delete(:fee_currency)
         else
+          puts '11111111111111111111111'
           create_separate_fee_txn = true
         end
       elsif row[:from_currency].blank? && row[:to_currency].present?
         # for deposits we will always create a separate txn for the fee so user can see it on his report
         row[:fee_currency] = row[:to_currency] if row[:fee_currency].blank?
+        puts '2222222222222222222'
+
         create_separate_fee_txn = true
       end
 
@@ -314,10 +318,14 @@ class BaseMapper
   end
 
   def finalize_fields(row, raw_row, idx)
+    puts 'finalize_fieldsfinalize_fieldsfinalize_fieldsfinalize_fieldsfinalize_fieldsfinalize_fieldsfinalize_fields'
     row.each { |k, v| row[k] = (k == :description ? TxnHelper.clean_string(v) : TxnHelper.printable_string(v)) }
     row.each { |k, v| row[k] = nil if row[k].blank? }
 
-    if [:pair, :type, :amount].all? { |k| row[k].present? } && (row[:unit_price].present? || row[:total_price].present?)
+    c = [:pair, :type, :amount].all? do |k|
+      row[k].present?
+    end
+    if c && (row[:unit_price].present? || row[:total_price].present?)
       base, quote = TxnHelper.split_pair(row[:pair], mapping[:known_quotes] || known_quotes)
       params = TxnHelper.convert_trade_params(row.merge(base: base, quote: quote))
       params.delete(:fee_currency) if row[:fee_currency].present?
@@ -478,8 +486,12 @@ class BaseMapper
   # returns all grouped trades and all non-trades
   def apply_grouping(rows, params)
     groupable = rows
+
+
     if params[:eligible].is_a?(Proc)
-      groupable = rows.select { |x| params[:eligible].call(x, x[:external_data]) }
+      groupable = rows.select do |x|
+        params[:eligible].call(x, x[:external_data])
+      end
     end
 
     return rows if groupable.blank?
@@ -505,6 +517,8 @@ class BaseMapper
     else
       raise "must specify group identifier, either date or hash"
     end
+    puts '11111111111111111111111111'
+    puts groups
     # return both ineligible and grouped txns
     some = (rows - groupable)
     gs = groups.map do |group|

@@ -9,10 +9,17 @@ class CoinmetroMapper < BaseMapper
       header_mappings: {
         date: 'Date',
         description: 'Description',
+        pair: 'Pair',
         amount: 'Amount',
-        currency: 'Currency',
-        fee_amount: 'Fees',
-        fee_currency: 'Currency',
+        unit_price: 'Price'
+        # from_amount: 'Other Amount',
+        # to_amount: 'Amount',
+        # to_currency: 'Other Currency',
+        # from_currency: 'Currency',
+        # fee_amount: 'Fees',
+        # fee_currency: 'Currency',
+        # currency: 'Currency',
+
       },
       group: {
         by_date: 2,  # Group within 50ms to separate different fills
@@ -20,18 +27,42 @@ class CoinmetroMapper < BaseMapper
           # Filter: only group rows that are Orders
           mapped[:description]&.include?("Order")
         },
-        by_hash: ->(mapped, row) {
-          [row["Amount"].clean_d, row["Other Amount"].clean_d].max.round(0)
-        },
-        on_conflict: ->(mapped, row) {
-          puts 'mmmmmmmmmmmmmmmmmmm'
-          puts  mapped
-          mapped
-        },
+        # by_hash: ->(mapped, row) {
+        #   [row["Amount"].clean_d, row["Other Amount"].clean_d].max.round(0)
+        # },
+        # on_conflict: ->(mapped, row) {
+        #   puts 'mmmmmmmmmmmmmmmmmmm'
+        #   puts  mapped
+        #   mapped
+        # },
 
       },
 
       process: ->(mapped, raw, _) do
+
+        amount = raw['Amount'].clean_d
+        fees = raw['Fees'].clean_d.abs
+        other_amount = raw['Other Amount'].clean_d
+
+        puts "mapped[:amount]mapped[:amount]mapped[:amount]"
+        puts "amountamountamount=#{amount}"
+        puts "other_amountother_amountother_amount=#{other_amount}"
+        if raw['Description']&.match(/Order/) && amount < 0 && other_amount > 0
+          mapped[:skip] = true
+        end
+        mapped[:type] = amount < 0 ? "sell" : "buy"
+        # mapped[:type] = "buy"
+
+        # if raw['Amount'].clean_d < 0
+        #   puts '33333333333333333333333333333'
+        # end
+        # mapped[:from_amount] = [raw['Amount'].clean_d, raw['Other Amount'].clean_d].min
+        # mapped[:to_amount] = [raw['Amount'].clean_d, raw['Other Amount'].clean_d].max
+        # mapped[:from_currency] = raw['Amount'].clean_d < 0 ? -raw['Currency'].clean_d : raw['Other Currency'].clean_d
+        # mapped[:to_currency] = raw['Amount'].clean_d < 0 ? -raw['Other Currency'].clean_d : raw['Currency'].clean_d
+        # puts 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+
+        # mapped[:from_amount] = raw[:]
         # Skip duplicate trade rows in XCM file (each trade appears twice with opposite signs)
         # if raw['Description']&.match(/Order/) && raw['Amount'].clean_d < 0
         #   mapped[:skip] = true
