@@ -15,7 +15,7 @@ class CoinmetroMapper < BaseMapper
         fee_currency: 'Currency',
       },
       group: {
-        by_date: 0.05,  # Group within 50ms to separate different fills
+        by_date: 2,  # Group within 50ms to separate different fills
         eligible: ->(mapped, row) {
           # Filter: only group rows that are Orders
           mapped[:description]&.include?("Order")
