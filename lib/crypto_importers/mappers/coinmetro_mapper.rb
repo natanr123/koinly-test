@@ -15,8 +15,14 @@ class CoinmetroMapper < BaseMapper
         fee_currency: 'Currency',
       },
       group: {
-        by_date: 2,
-        eligible: ->(mapped, row) { mapped[:description].include?("Order") },
+        by_date: 0.05,  # Group within 50ms to separate different fills
+        eligible: ->(mapped, row) {
+          # Filter: only group rows that are Orders
+          mapped[:description]&.include?("Order")
+        },
+        by_hash: ->(mapped, row) {
+          [row["Amount"].clean_d, row["Other Amount"].clean_d].max.round(1)
+        },
       },
       process: ->(mapped, raw, _) do
         # Skip duplicate trade rows in XCM file (each trade appears twice with opposite signs)

@@ -488,14 +488,24 @@ class BaseMapper
     if params[:by_date]
       groups = group_by_date_intervals(groupable, params[:by_date])
       if params[:by_hash]
-        groups = groups.flat_map { |group| group.group_by { |x| params[:by_hash].call(x, x[:external_data]) }.values }
+        puts "1111111111111111111"
+        groups = groups.flat_map do |group|
+          t = group.group_by do |x|
+            w = params[:by_hash].call(x, x[:external_data])
+            puts "wwwwwwwwwwwwwwwwww"
+            puts w
+            w
+          end
+          t.values
+        end
       end
     elsif params[:by_hash]
       groups = groupable.group_by { |x| params[:by_hash].call(x, x[:external_data]) }.values
     else
       raise "must specify group identifier, either date or hash"
     end
-
+    puts "groupsgroupsgroupsgroups"
+    puts groups
     # return both ineligible and grouped txns
     (rows - groupable) + groups.map { |group| resolve_groups(group, params[:on_conflict]) }.flatten
   end
