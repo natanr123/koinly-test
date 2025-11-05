@@ -6,6 +6,9 @@ class CoinmetroMapper < BaseMapper
       determine_date_format: true,
       required_headers: ['Currency', 'Date', 'Description', 'Amount', 'Fees', 'Price', 'Pair', 'Other Currency', 'Other Amount'],
       optional_headers: ['IBAN', 'Transaction Hash', 'Additional Info'],
+      # row_defaults: {
+      #   pair: 'EUR/XMR',
+      # },
       header_mappings: {
         date: 'Date',
         description: 'Description',
@@ -42,6 +45,13 @@ class CoinmetroMapper < BaseMapper
 
       process: ->(mapped, raw, _) do
         puts "mappedmappedmappedmapped"
+        puts mapped
+
+        if raw["Currency"] == 'EUR'
+          mapped[:skip] = true
+          return
+        end
+        #
         if mapped[:amount].clean_d < 0
           mapped[:type] = 'sell'
         else
