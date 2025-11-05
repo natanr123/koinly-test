@@ -15,21 +15,23 @@ class CoinmetroMapper < BaseMapper
         fee_currency: 'Currency',
       },
       group: {
-        by_date: 1,
+        by_date: 2,
         eligible: ->(mapped, row) { mapped[:description].include?("Order") },
       },
       process: ->(mapped, raw, _) do
-        # # Skip duplicate trade rows in XCM file (each trade appears twice with opposite signs)
+        # Skip duplicate trade rows in XCM file (each trade appears twice with opposite signs)
         # if raw['Description']&.match(/Order/) && raw['Amount'].clean_d < 0
         #   mapped[:skip] = true
         # end
-        #
-        # # For trades, handle the "other side" of the transaction
+
+        # For trades, handle the "other side" of the transaction
         # if raw['Description']&.match(/Order/) && raw['Other Amount'].present?
         #   other_amount = raw['Other Amount'].clean_d
         #   mapped[:from_amount] = other_amount.abs
         #   mapped[:from_currency] = raw['Other Currency']
         # end
+        # mapped
+        mapped
       end
     }
   ]
