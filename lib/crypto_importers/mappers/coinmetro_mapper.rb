@@ -9,13 +9,15 @@ class CoinmetroMapper < BaseMapper
       header_mappings: {
         date: 'Date',
         description: 'Description',
-        pair: 'Pair',
-        amount: 'Amount',
-        unit_price: 'Price',
-        # from_amount: 'Other Amount',
-        # to_amount: 'Amount',
-        # to_currency: 'Other Currency',
-        # from_currency: 'Currency',
+        # pair: 'Pair',
+        # amount: 'Amount',
+        # unit_price: 'Price',
+        from_amount: 'Amount',
+        from_currency: 'Currency',
+
+        to_amount: 'Other Amount',
+        to_currency: 'Other Currency',
+
         fee_amount: 'Fees',
         fee_currency: 'Currency',
         # currency: 'Currency',
@@ -40,21 +42,24 @@ class CoinmetroMapper < BaseMapper
 
       process: ->(mapped, raw, _) do
 
+        if mapped[:from_currency] == 'EUR'
+          mapped[:skip] = true
+          return
+        end
 
-        amount = raw['Amount'].clean_d
-        fees = raw['Fees'].clean_d.abs
-        other_amount = raw['Other Amount'].clean_d
 
-        puts "mapped[:amount]mapped[:amount]mapped[:amount]"
-        puts "amountamountamount=#{amount}"
-        puts "other_amountother_amountother_amount=#{other_amount}"
+
+        # amount = raw['Amount'].clean_d
+        # fees = raw['Fees'].clean_d.abs
+        # other_amount = raw['Other Amount'].clean_d
+
+
         # if raw['Description']&.match(/Order/) && amount < 0 && other_amount > 0
         #   mapped[:skip] = true
         # end
-        puts "mappedmappedmappedmapped"
-        puts mapped
+
         # mapped[:type] = raw["Other Currency"] == "XCM" && other_amount < 0 ? "sell" : "buy"
-        mapped[:type] = "buy"
+        # mapped[:type] = "buy"
 
         # if raw['Amount'].clean_d < 0
         #   puts '33333333333333333333333333333'
