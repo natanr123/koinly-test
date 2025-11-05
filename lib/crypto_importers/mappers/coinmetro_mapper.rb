@@ -39,11 +39,7 @@ class CoinmetroMapper < BaseMapper
       # },
 
       process: ->(mapped, raw, _) do
-        if !(raw['Description']&.match(/Order/))
 
-          return mapped
-
-        end
 
         amount = raw['Amount'].clean_d
         fees = raw['Fees'].clean_d.abs
@@ -52,11 +48,13 @@ class CoinmetroMapper < BaseMapper
         puts "mapped[:amount]mapped[:amount]mapped[:amount]"
         puts "amountamountamount=#{amount}"
         puts "other_amountother_amountother_amount=#{other_amount}"
-        if raw['Description']&.match(/Order/) && amount < 0 && other_amount > 0
-          mapped[:skip] = true
-        end
-        mapped[:type] = amount < 0 ? "sell" : "buy"
-        # mapped[:type] = "buy"
+        # if raw['Description']&.match(/Order/) && amount < 0 && other_amount > 0
+        #   mapped[:skip] = true
+        # end
+        puts "mappedmappedmappedmapped"
+        puts mapped
+        # mapped[:type] = raw["Other Currency"] == "XCM" && other_amount < 0 ? "sell" : "buy"
+        mapped[:type] = "buy"
 
         # if raw['Amount'].clean_d < 0
         #   puts '33333333333333333333333333333'
