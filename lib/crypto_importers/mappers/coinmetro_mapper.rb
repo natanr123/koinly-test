@@ -11,22 +11,22 @@ class CoinmetroMapper < BaseMapper
         description: 'Description',
         pair: 'Pair',
         amount: 'Amount',
-        unit_price: 'Price'
+        unit_price: 'Price',
         # from_amount: 'Other Amount',
         # to_amount: 'Amount',
         # to_currency: 'Other Currency',
         # from_currency: 'Currency',
-        # fee_amount: 'Fees',
-        # fee_currency: 'Currency',
+        fee_amount: 'Fees',
+        fee_currency: 'Currency',
         # currency: 'Currency',
 
       },
-      group: {
-        by_date: 2,  # Group within 50ms to separate different fills
-        eligible: ->(mapped, row) {
-          # Filter: only group rows that are Orders
-          mapped[:description]&.include?("Order")
-        },
+      # group: {
+        # by_date: 2,  # Group within 50ms to separate different fills
+        # eligible: ->(mapped, row) {
+        #   Filter: only group rows that are Orders
+          # mapped[:description]&.include?("Order")
+        # },
         # by_hash: ->(mapped, row) {
         #   [row["Amount"].clean_d, row["Other Amount"].clean_d].max.round(0)
         # },
@@ -36,7 +36,7 @@ class CoinmetroMapper < BaseMapper
         #   mapped
         # },
 
-      },
+      # },
 
       process: ->(mapped, raw, _) do
 
