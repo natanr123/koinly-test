@@ -30,8 +30,8 @@ RSpec.describe "Csv Imports", type: :request do
   end
 
   context "coinmetro" do
-    it_behaves_like 'csv import', 'coinmetro-xcm.csv'
-    # it_behaves_like 'csv import', 'coinmetro-xcm-group.csv'
+    # it_behaves_like 'csv import', 'coinmetro-xcm.csv'
+    it_behaves_like 'csv import', 'coinmetro-xcm-group.csv'
     # it_behaves_like 'csv import', 'coinmetro-qnt.csv'
   end
 
