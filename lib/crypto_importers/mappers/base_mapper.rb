@@ -507,6 +507,8 @@ class BaseMapper
     # puts "groupsgroupsgroupsgroups"
     # puts groups
     # return both ineligible and grouped txns
+    puts "paramsparamsparams"
+    puts params
     (rows - groupable) + groups.map { |group| resolve_groups(group, params[:on_conflict]) }.flatten
   end
 

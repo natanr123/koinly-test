@@ -23,7 +23,14 @@ class CoinmetroMapper < BaseMapper
         by_hash: ->(mapped, row) {
           [row["Amount"].clean_d, row["Other Amount"].clean_d].max.round(1)
         },
+        on_conflict: ->(mapped, row) {
+          puts 'mmmmmmmmmmmmmmmmmmm'
+          puts  mapped
+          mapped
+        },
+
       },
+
       process: ->(mapped, raw, _) do
         # Skip duplicate trade rows in XCM file (each trade appears twice with opposite signs)
         # if raw['Description']&.match(/Order/) && raw['Amount'].clean_d < 0
