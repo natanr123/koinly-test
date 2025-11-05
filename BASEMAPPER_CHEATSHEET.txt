@@ -1,0 +1,238 @@
+================================================================================
+                        BASEMAPPER DSL CHEAT SHEET
+================================================================================
+
+REQUIRED OPTIONS
+================
+id: 'mapping-id'                       # Unique identifier
+required_headers: ['col1', 'col2']     # Must exist in CSV
+
+CORE MAPPING
+============
+header_mappings: {
+  date: 'Date Column',
+  from_amount: 'Sent Amount',
+  from_currency: 'Sent Currency',
+  to_amount: 'Received Amount',
+  to_currency: 'Received Currency',
+}
+
+COMMON OPTIONS
+==============
+downcase_headers: true                 # Lowercase headers before matching
+determine_date_format: true            # Auto-detect (American: MM/DD/YYYY)
+determine_date_format: :not_american   # Auto-detect (European: DD/MM/YYYY)
+optional_headers: ['fee', 'desc']      # Optional columns (for docs)
+row_defaults: { label: Txn::COST }     # Default values per row
+
+PROCESSING
+==========
+process: ->(mapped, raw, options) do
+  mapped[:skip] = true                 # Skip row (silent)
+  mapped[:skip] = "reason"             # Skip with message
+  mapped[:error] = "reason"            # Mark as failed
+  mapped[:field] = computed_value      # Transform fields
+end
+
+GROUPING - TIME BASED
+=====================
+group: {
+  by_date: 1,                          # Group rows within 1 second
+  by_date: 60,                         # Group rows within 60 seconds
+  eligible: ->(m, row) {               # Only group certain rows
+    row['Type'] == 'Trade'
+  }
+}
+
+GROUPING - BY KEY
+=================
+group: {
+  by_hash: ->(mapped, row) {           # Group by transaction ID
+    row['Transaction ID']
+  },
+  eligible: ->(mapped, row) {          # Filter eligible rows
+    row['Type'].match(/Buy|Sell/)
+  }
+}
+
+FILE MATCHING
+=============
+options: {
+  tag_required: true,                  # Wallet tag must match importer tag
+  file_name_in: ['export', 'ledger'],  # File name must contain one of these
+  file_name_not_in: ['test'],          # File name must NOT contain these
+}
+
+ADVANCED OPTIONS
+================
+header_row: 1                          # Header is in row 1 (not 0)
+header_row: ->(rows) { find_header }   # Custom header detection (Proc)
+importer_tag: Tag::CUSTOM              # Override class-level tag
+is_swap_service: true                  # Split into deposit+swap+withdrawal
+known_quotes: ['USD', 'USDT']          # Quote currencies without separators
+error: "Custom error message"          # Custom error if headers missing
+
+HEADER MAPPING FIELDS
+=====================
+# Core
+date, from_amount, from_currency, to_amount, to_currency
+
+# Fees
+fee_amount, fee_currency
+
+# Auto-converts by sign
+amount, currency
+
+# Trading
+pair, type, unit_price, total_price
+
+# Metadata
+label, description, txhash, external_id
+
+# Wallets
+to_wallet, from_wallet
+
+# Net worth tracking
+net_worth_amount, net_worth_currency
+fee_worth_amount, fee_worth_currency
+
+# Advanced
+margin
+
+# Fallback arrays (tries in order)
+header_mappings: {
+  amount: ['Net Quantity', 'Quantity'],
+}
+
+OVERRIDE METHODS
+================
+def fetch_rows(header, spreadsheet)
+  rows = super
+  # Transform rows before mapping
+  rows
+end
+
+def parse_row(mapped_row, raw_row, options)
+  # Transform rows after mapping
+  # options[:file_name] - current file
+  # options[:idx] - row index
+  mapped_row
+end
+
+def known_quotes
+  ['USD', 'BTC']
+end
+
+SPECIAL FIELDS (in process lambda)
+==================================
+mapped[:skip] = true                   # Skip this row
+mapped[:skip] = "reason"               # Skip with message
+mapped[:error] = "reason"              # Mark as error
+mapped[:label] = Txn::COST             # Transaction type
+mapped[:date_adjust] = 1.hour          # Adjust date by this amount
+
+RESULTS TRACKING
+================
+@results[:total_count]                 # Total rows processed
+@results[:success_count]               # Successful imports
+@results[:skipped_count]               # Rows skipped (mapped[:skip])
+@results[:error_count]                 # Rows with errors
+@results[:duplicate_count]             # Duplicates
+@results[:bad_rows]                    # Array of errors
+@results[:errors]                      # Hash of error messages
+@results[:skipped]                     # Hash of skip reasons
+
+CLASS SETUP
+===========
+class MyMapper < BaseMapper
+  tag Tag::MY_EXCHANGE
+  
+  mappings [
+    { id: 'mapping-1', ... },
+    { id: 'mapping-2', ... },
+  ]
+  
+  # Optional overrides
+  def fetch_rows(header, spreadsheet)
+    # ...
+  end
+  
+  def known_quotes
+    ['USD']
+  end
+end
+
+PROCESSING FLOW
+===============
+1. header_mappings applied
+2. row_defaults merged
+3. process lambda executed
+4. mapped[:skip] / mapped[:error] checked
+5. Deposits/withdrawals/fees handled
+6. Grouping applied (if configured)
+7. Fields finalized
+8. Transaction synced
+
+GROUPING LOGIC
+==============
+1. Filters rows by eligible proc
+2. Groups by by_date (time interval) or by_hash (key)
+3. Validates same currencies within group
+4. Sums amounts, takes first of other fields
+5. If currency conflict and no on_conflict handler:
+   splits and returns all rows separately
+
+ROW SKIP PATTERNS
+=================
+# Silent skip (not in error_count)
+mapped[:skip] = true
+mapped[:skip] = true if raw['Status'] == 'cancelled'
+
+# Skip with message
+mapped[:skip] = "duplicate row"
+
+# Mark as failed
+mapped[:error] = "invalid data"
+
+COMMON PATTERNS
+===============
+Pattern 1 - Simple CSV:
+  header_mappings + optional process lambda
+  (DefaultMapper)
+
+Pattern 2 - Complex Row Merging:
+  Override fetch_rows for custom logic
+  (KrakenMapper)
+
+Pattern 3 - Dynamic Headers:
+  Override fetch_rows to detect headers
+  Override parse_row to add computed fields
+  (AbraMapper)
+
+Pattern 4 - Grouping:
+  Use group with by_date/by_hash
+  Use eligible to filter
+  (CoinsmartMapper)
+
+Pattern 5 - Conditional Logic:
+  Complex process lambda
+  Skip duplicates
+  (CoinmetroMapper)
+
+TESTING & DEBUG
+===============
+# Access in process/parse lambdas:
+options[:file_name]                    # Current file name
+options[:idx]                          # Row index
+
+# Set error for debug:
+mapped[:error] = "Debug: #{raw_row.inspect}"
+
+# Log to Rollbar:
+log_error("message", data: raw_row)
+
+# Check results:
+@results[:errors]                      # All error messages
+@results[:bad_rows]                    # First 50 errors
+
+================================================================================
