@@ -16,9 +16,9 @@ class CoinmetroMapper < BaseMapper
       },
       process: ->(mapped, raw, _) do
         # Skip duplicate trade rows in XCM file (each trade appears twice with opposite signs)
-        # if raw['Description']&.match(/Order/) && raw['Amount'].clean_d < 0
-        #   mapped[:skip] = true
-        # end
+        if raw['Description']&.match(/Order/) && raw['Amount'].clean_d < 0
+          mapped[:skip] = true
+        end
 
         # For trades, handle the "other side" of the transaction
         if raw['Description']&.match(/Order/) && raw['Other Amount'].present?
