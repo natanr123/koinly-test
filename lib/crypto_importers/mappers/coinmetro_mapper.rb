@@ -13,13 +13,13 @@ class CoinmetroMapper < BaseMapper
         amount: 'Amount',
         unit_price: 'Price',
         # from_amount: 'Amount',
-        # from_currency: 'Currency',
+        from_currency: 'Currency',
         #
         # to_amount: 'Other Amount',
         # to_currency: 'Other Currency',
         #
-        # fee_amount: 'Fees',
-        # fee_currency: 'Currency',
+        fee_amount: 'Fees',
+        fee_currency: 'Currency',
         # currency: 'Currency',
 
       },
