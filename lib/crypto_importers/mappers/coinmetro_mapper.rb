@@ -9,17 +9,17 @@ class CoinmetroMapper < BaseMapper
       header_mappings: {
         date: 'Date',
         description: 'Description',
-        # pair: 'Pair',
-        # amount: 'Amount',
-        # unit_price: 'Price',
-        from_amount: 'Amount',
-        from_currency: 'Currency',
-
-        to_amount: 'Other Amount',
-        to_currency: 'Other Currency',
-
-        fee_amount: 'Fees',
-        fee_currency: 'Currency',
+        pair: 'Pair',
+        amount: 'Amount',
+        unit_price: 'Price',
+        # from_amount: 'Amount',
+        # from_currency: 'Currency',
+        #
+        # to_amount: 'Other Amount',
+        # to_currency: 'Other Currency',
+        #
+        # fee_amount: 'Fees',
+        # fee_currency: 'Currency',
         # currency: 'Currency',
 
       },
@@ -41,11 +41,20 @@ class CoinmetroMapper < BaseMapper
       # },
 
       process: ->(mapped, raw, _) do
-
         if mapped[:from_currency] == 'EUR'
           mapped[:skip] = true
           return
         end
+        mapped[:type] = mapped[:amount].clean_d < 0 ? 'sell' : 'buy'
+
+        # mapped[:type] = "buy"
+        # if mapped[:from_currency] == 'EUR'
+        #   mapped[:skip] = true
+        #   return
+        # end
+        # if mapped[:from_amount].clean_d < 0
+        #   mapped[:skip] = true
+        # end
 
 
 
