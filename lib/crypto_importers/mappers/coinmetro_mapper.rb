@@ -21,7 +21,7 @@ class CoinmetroMapper < BaseMapper
           mapped[:description]&.include?("Order")
         },
         by_hash: ->(mapped, row) {
-          [row["Amount"].clean_d, row["Other Amount"].clean_d].max.round(1)
+          [row["Amount"].clean_d, row["Other Amount"].clean_d].max.round(0)
         },
         on_conflict: ->(mapped, row) {
           puts 'mmmmmmmmmmmmmmmmmmm'
