@@ -7,7 +7,8 @@ class CoinsmartMapper < BaseMapper
                required_headers: ['Credit', 'Debit', 'Transaction Type', 'Reference Type', 'Product', 'Balance', 'Time Stamp'],
                header_mappings: {
                  date: 'Time Stamp',
-                 currency: 'Product',
+                 currency_from: 'Product',
+                 currency_to: 'Product',
                  amount_from: ['Debit'],
                  amount_to: ['Credit'],
                },
