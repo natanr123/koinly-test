@@ -9,45 +9,23 @@ class CoinmetroMapper < BaseMapper
       header_mappings: {
         date: 'Date',
         description: 'Description',
+
+        to_amount: 'Amount',
+        to_currency: 'Currency',
+
+        # When raw['Amount'] > 0 than we take coins from raw["Other Currency"] (which is negative)
+        from_amount: 'Other Amount',
+        from_currency: 'Other Currency',
+
+        fee_amount: 'Fees',
+        fee_currency: 'Currency',
       },
       process: ->(mapped, raw, _) do
-        amount = raw['Amount'].clean_d
-        fees = raw['Fees'].clean_d.abs
-        other_amount = raw['Other Amount'].clean_d
+        # for deposit and withdrawal we do not need custom logic
+        return unless raw['Description']&.match(/Order/)
 
-        # Skip trades with negative Amount to handle duplicate rows in coinmetro-xcm.csv.
-        # XCM file: Each trade appears twice (seller + buyer sides). One row has negative
-        # Amount with positive Other Amount, the other has positive Amount with negative
-        # Other Amount. We only process the buyer's side (positive Amount) to avoid duplicates.
-        # QNT file: All trades have positive Amount, so this guard clause never triggers.
-        # When the same Order ID appears multiple times in QNT, those are partial fills, not duplicates.
-        # Note: We use skip instead of grouping by Order ID because both rows in XCM contain
-        # the full trade information. Grouping would sum amounts incorrectly and lose fee information.
-        if raw['Description']&.match(/Order/) && amount < 0 && other_amount > 0
-          mapped[:skip] = true
-
-        # Handle deposits
-        elsif raw['Description']&.match(/Deposit/)
-          mapped[:to_amount] = amount
-          mapped[:to_currency] = raw['Currency']
-          mapped[:fee_amount] = fees if fees > 0
-          mapped[:fee_currency] = raw['Currency'] if fees > 0
-
-        # Handle TGE (Token Generation Event)
-        elsif raw['Description']&.match(/TGE/)
-          mapped[:to_amount] = amount
-          mapped[:to_currency] = raw['Currency']
-
-        # Handle trades (Orders)
-        # After the guard clause, we only process rows with positive Amount
-        elsif raw['Description']&.match(/Order/)
-          mapped[:to_amount] = amount
-          mapped[:to_currency] = raw['Currency']
-          mapped[:from_amount] = other_amount.abs
-          mapped[:from_currency] = raw['Other Currency']
-          mapped[:fee_amount] = fees if fees > 0
-          mapped[:fee_currency] = raw['Currency'] if fees > 0
-        end
+        # Skip duplicate trade. We only need rows where raw['Amount'] > 0
+        (mapped[:skip] = true) && return if raw['Amount'].clean_d < 0
       end
     }
   ]
