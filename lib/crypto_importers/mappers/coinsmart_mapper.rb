@@ -24,14 +24,12 @@ class CoinsmartMapper < BaseMapper
                },
                process: ->(mapped, raw, _) do
                  (mapped[:skip] = true) && return if raw['Product']&.match(/^Total/)
-                 (mapped[:skip] = true) if raw['Reference Type'] == 'Trade'
+                 # (mapped[:skip] = true) if raw['Reference Type'] == 'Trade'
 
                  puts 'rawrawrawrawrawraw'
                  puts raw
                  if raw['Debit']
                    mapped[:amount] = -(mapped[:amount].clean_d)
-                 else
-
                  end
 
                  # case raw['Reference Type']
