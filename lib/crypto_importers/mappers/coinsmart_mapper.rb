@@ -9,20 +9,39 @@ class CoinsmartMapper < BaseMapper
         date: 'Time Stamp',
         currency: 'Product',
       },
+      # Note: Withdrawal rows always come with a separate fee row in the provided CSV.
+      # However, it is ambiguous whether the fee for withdrawal should be in the same transaction.
+      # Also, it has hard to do it reliably due to inconsistent timestamps (0.005s to 12s apart).
+      # So withdrawal fees are kept as separate withdrawal transactions with a Txn::COST label.
       group: {
         by_date: 1,
         eligible: ->(mapped, row) { row['Reference Type'] == 'Trade' },
       },
       process: ->(mapped, raw, _) do
-        # Skip total summary rows at the end of the CSV
         mapped[:skip] = true if raw['Product']&.match(/^Total/)
 
-        # Use amount/currency pattern - BaseMapper will convert to from/to based on sign
-        mapped[:amount] = raw['Credit'].clean_d if raw['Credit'].present?
-        mapped[:amount] = -raw['Debit'].clean_d if raw['Debit'].present?
+        case raw['Reference Type']
+        when 'Deposit'
+          mapped[:amount] = raw['Credit']
 
-        # Mark fees so grouping can handle them properly
-        mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
+        when 'Withdraw'
+          mapped[:amount] = -raw['Debit'].clean_d
+          # Label withdrawal fees so users can identify them (won't group, just labels them)
+          mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
+
+        when 'Trade'
+          if raw['Credit'].present? && raw['Credit'].clean_d > 0
+            # Receiving side of trade
+            mapped[:to_amount] = raw['Credit']
+            mapped[:to_currency] = raw['Product']
+          elsif raw['Debit'].present? && raw['Debit'].clean_d > 0
+            # Sending side of trade (or fee)
+            mapped[:from_amount] = raw['Debit']
+            mapped[:from_currency] = raw['Product']
+            # Label trade fees with Txn::COST so resolve_groups merges them into the trade
+            mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
+          end
+        end
       end
     }
   ]
