@@ -20,18 +20,11 @@ class CoinmetroMapper < BaseMapper
         fee_currency: 'Currency',
       },
       process: ->(mapped, raw, _) do
-        # for deposit and withdraw we do not need custom logic
+        # for deposit and withdrawal we do not need custom logic
         return unless raw['Description']&.match(/Order/)
 
         # Skip duplicate trade rows in XCM file (each trade appears twice with opposite signs)
         (mapped[:skip] = true) && return if raw['Amount'].clean_d < 0
-
-
-
-        # # For trades, handle the "other side" of the transaction
-        # other_amount = raw['Other Amount'].clean_d
-        # mapped[:from_amount] = other_amount.abs
-        # mapped[:from_currency] = raw['Other Currency']
       end
     }
   ]
