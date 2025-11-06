@@ -36,6 +36,10 @@ class CoinsmartMapper < BaseMapper
                    mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
                  end
 
+                 if raw['Reference Type'] == 'Withdraw'
+                   mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
+                 end
+
                  # case raw['Reference Type']
                  # when 'Deposit'
                  #   mapped[:amount] = raw['Credit']
