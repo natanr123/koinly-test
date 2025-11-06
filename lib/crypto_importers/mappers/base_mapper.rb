@@ -264,8 +264,6 @@ class BaseMapper
   end
 
   def handle_deposits_and_withdrawals(row, raw_row)
-    puts 'amountamountamountamountamountamountamountamountamountamountamountamountamount'
-    puts row
     if row[:amount].present? && row[:currency].present?
       if row[:amount].clean_d > 0
         row[:to_currency] = row.delete(:currency)
@@ -501,6 +499,7 @@ class BaseMapper
       end
     end
 
+
     return rows if groupable.blank?
 
     groupable.sort_by! { |x| x[:date] = TxnHelper.normalize_date(x[:date], x[:default_timezone]) }
@@ -524,11 +523,13 @@ class BaseMapper
     else
       raise "must specify group identifier, either date or hash"
     end
+
     # return both ineligible and grouped txns
     some = (rows - groupable)
     gs = groups.map do |group|
       resolve_groups(group, params[:on_conflict])
     end
+
     some + gs.flatten
   end
 

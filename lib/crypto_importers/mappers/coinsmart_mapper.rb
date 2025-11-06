@@ -32,6 +32,10 @@ class CoinsmartMapper < BaseMapper
                    mapped[:amount] = -(mapped[:amount].clean_d)
                  end
 
+                 if raw['Reference Type'] == 'Trade'
+                   mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
+                 end
+
                  # case raw['Reference Type']
                  # when 'Deposit'
                  #   mapped[:amount] = raw['Credit']

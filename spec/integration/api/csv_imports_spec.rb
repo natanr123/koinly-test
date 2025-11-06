@@ -26,8 +26,8 @@ RSpec.describe "Csv Imports", type: :request do
 
   # Natan spces
   context "coinsmart" do
-    # it_behaves_like 'csv import', 'CoinSmart.csv'
-    it_behaves_like 'csv import', 'CoinSmart_trade.csv'
+    it_behaves_like 'csv import', 'CoinSmart.csv'
+    # it_behaves_like 'csv import', 'CoinSmart_trade.csv'
     # it_behaves_like 'csv import', 'CoinSmart_withdraw.csv'
   end
 
