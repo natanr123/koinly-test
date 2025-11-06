@@ -8,3 +8,8 @@ My thought process:
 - I also added custom logic to handle the mapping based on the description column, and tests passed.
 - I continued to analyse coinmetro-qnt.csv and saw that it did not have the duplication issue. However, all the amounts were positive so the guard clause would have no effect. The headers were similar to coinmetro-xcm.csv so no other changes were needed.
 - I ran all the tests and they passed and sanity checked the dump/transactions.txt files.
+
+
+Making it more DSLish:
+- For CoinSmart I used a "columns array" for the :amount and choose the sign based on the exsiting column. (Debit->Negative or Credit->Positive)
+- For CoinMetro I simplified the duplicate row filtering code and used the to_* from_* mapping instread of setting them in the process callback
