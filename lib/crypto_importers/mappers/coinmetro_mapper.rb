@@ -9,8 +9,13 @@ class CoinmetroMapper < BaseMapper
       header_mappings: {
         date: 'Date',
         description: 'Description',
-        amount: 'Amount',
-        currency: 'Currency',
+
+        to_amount: 'Amount',
+        to_currency: 'Currency',
+
+        from_amount: 'Other Amount',
+        from_currency: 'Other Currency',
+
         fee_amount: 'Fees',
         fee_currency: 'Currency',
       },
@@ -23,10 +28,10 @@ class CoinmetroMapper < BaseMapper
 
 
 
-        # For trades, handle the "other side" of the transaction
-        other_amount = raw['Other Amount'].clean_d
-        mapped[:from_amount] = other_amount.abs
-        mapped[:from_currency] = raw['Other Currency']
+        # # For trades, handle the "other side" of the transaction
+        # other_amount = raw['Other Amount'].clean_d
+        # mapped[:from_amount] = other_amount.abs
+        # mapped[:from_currency] = raw['Other Currency']
       end
     }
   ]

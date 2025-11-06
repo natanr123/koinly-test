@@ -317,7 +317,6 @@ class BaseMapper
   end
 
   def finalize_fields(row, raw_row, idx)
-    puts 'finalize_fieldsfinalize_fieldsfinalize_fieldsfinalize_fieldsfinalize_fieldsfinalize_fieldsfinalize_fields'
     row.each { |k, v| row[k] = (k == :description ? TxnHelper.clean_string(v) : TxnHelper.printable_string(v)) }
     row.each { |k, v| row[k] = nil if row[k].blank? }
 
@@ -516,8 +515,6 @@ class BaseMapper
     else
       raise "must specify group identifier, either date or hash"
     end
-    puts '11111111111111111111111111'
-    puts groups
     # return both ineligible and grouped txns
     some = (rows - groupable)
     gs = groups.map do |group|
