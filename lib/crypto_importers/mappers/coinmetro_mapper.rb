@@ -21,8 +21,8 @@ class CoinmetroMapper < BaseMapper
         # to_amount: 'Other Amount',
         # to_currency: 'Other Currency',
         #
-        # fee_amount: 'Fees',
-        # fee_currency: 'Currency',
+        fee_amount: 'Fees',
+        fee_currency: 'Currency',
         # currency: 'Currency',
 
       },
