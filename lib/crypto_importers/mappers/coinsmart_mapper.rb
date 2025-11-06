@@ -7,10 +7,12 @@ class CoinsmartMapper < BaseMapper
                required_headers: ['Credit', 'Debit', 'Transaction Type', 'Reference Type', 'Product', 'Balance', 'Time Stamp'],
                header_mappings: {
                  date: 'Time Stamp',
-                 currency_from: 'Product',
-                 currency_to: 'Product',
-                 amount_from: ['Debit'],
-                 amount_to: ['Credit'],
+                 # from_currency: 'Product',
+                 # to_currency: 'Product',
+                 currency: 'Product',
+                 amount: ['Debit', 'Credit'],
+                 # from_amount: 'Debit',
+                 # to_amount: 'Credit',
                },
                # Note: Withdrawal rows always come with a separate fee row in the provided CSV.
                # However, it is ambiguous whether the fee for withdrawal should be in the same transaction.
@@ -21,7 +23,14 @@ class CoinsmartMapper < BaseMapper
                  eligible: ->(mapped, row) { row['Reference Type'] == 'Trade' },
                },
                process: ->(mapped, raw, _) do
-                 mapped[:skip] = true if raw['Product']&.match(/^Total/)
+                 (mapped[:skip] = true) && return if raw['Product']&.match(/^Total/)
+                 (mapped[:skip] = true) if raw['Reference Type'] == 'Trade'
+
+                 if raw['Credit']
+
+                 else
+                   mapped[:amount] = -mapped[:amount]
+                 end
 
                  # case raw['Reference Type']
                  # when 'Deposit'

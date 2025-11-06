@@ -115,15 +115,22 @@ class BaseMapper
         mapped_row = create_swap_txns(mapped_row, raw_row, idx) if mapping[:is_swap_service]
 
         # this can create multiple rows
-        mapped_row = [mapped_row].flatten.map { |x| handle_deposits_and_withdrawals(x, raw_row) }
+        mapped_row = [mapped_row].flatten.map do |x|
+          handle_deposits_and_withdrawals(x, raw_row)
+        end
+
 
         [mapped_row].flatten.map do |mapped_row|
           finalize_fields(mapped_row, raw_row, idx)
+          puts "111111111111111111111111111111111"
+          puts mapped_row
           error = nil
           error = "cant exchange between same currency" if (mapped_row[:from_currency] == mapped_row[:to_currency] && !mapped_row[:to_wallet])
           error = "both sent currency (from) and received currency (to) are blank" if !mapped_row[:from_currency] && !mapped_row[:to_currency]
           error = "date is invalid" unless mapped_row[:date]
           if error
+            puts 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+            puts error
             row_failed(raw_row, idx, error)
             nil
           else
@@ -131,21 +138,23 @@ class BaseMapper
           end
         end
       end
-    rescue => e
-      if e.is_a?(TxnError)
-        row_failed(raw_row, idx, e.message)
-      else
-        log_error(e, raw_row.merge(mapping: mapping[:id]))
-        row_failed(raw_row, idx, "unable to parse row")
-      end
-      nil
-    end.compact
 
+    # rescue => e
+    #   if e.is_a?(TxnError)
+    #     row_failed(raw_row, idx, e.message)
+    #   else
+    #     log_error(e, raw_row.merge(mapping: mapping[:id]))
+    #     row_failed(raw_row, idx, "unable to parse row")
+    #   end
+    #   nil
+    end.compact
+    puts "2222222222222222222222222222"
+    puts mapped
     if mapping[:determine_date_format]
       american_default = mapping[:determine_date_format] != :not_american
-      @date_format = TxnHelper.determine_date_format(mapped.sample(100).map { |row| row[:date] }, american_default) rescue nil
+      @date_format = TxnHelper.determine_date_format(mapped.sample(100).map { |row| row[:date] }, american_default)# rescue nil
       mapped.select! do |row|
-        row[:date] = TxnHelper.convert_date_with_fmt(row[:date], @date_format) rescue nil
+        row[:date] = TxnHelper.convert_date_with_fmt(row[:date], @date_format)# rescue nil
         if row[:date].nil?
           row_failed(row, nil, 'cant determine date')
           nil
@@ -188,13 +197,13 @@ class BaseMapper
     adapter.commit!(CsvAdapter::COMPLETED, results: results)
 
     [results, nil]
-  rescue => e
-    log_error(e, mapping: mapping[:id])
-    message = Base64.encode64(e.message.first(200))
-    row_failed({ code: message }, 0, "failed to import file - contact support")
-    adapter.commit!(CsvAdapter::FAILED, error: "Error: #{message}", results: results)
-
-    [results, e, message]
+  # rescue => e
+  #   log_error(e, mapping: mapping[:id])
+  #   message = Base64.encode64(e.message.first(200))
+  #   row_failed({ code: message }, 0, "failed to import file - contact support")
+  #   adapter.commit!(CsvAdapter::FAILED, error: "Error: #{message}", results: results)
+  #
+  #   [results, e, message]
   end
 
   def fetch_header(spreadsheet)
