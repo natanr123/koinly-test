@@ -122,8 +122,6 @@ class BaseMapper
 
         [mapped_row].flatten.map do |mapped_row|
           finalize_fields(mapped_row, raw_row, idx)
-          puts "111111111111111111111111111111111"
-          puts mapped_row
           error = nil
           error = "cant exchange between same currency" if (mapped_row[:from_currency] == mapped_row[:to_currency] && !mapped_row[:to_wallet])
           error = "both sent currency (from) and received currency (to) are blank" if !mapped_row[:from_currency] && !mapped_row[:to_currency]
@@ -148,8 +146,7 @@ class BaseMapper
     #   end
     #   nil
     end.compact
-    puts "2222222222222222222222222222"
-    puts mapped
+
     if mapping[:determine_date_format]
       american_default = mapping[:determine_date_format] != :not_american
       @date_format = TxnHelper.determine_date_format(mapped.sample(100).map { |row| row[:date] }, american_default)# rescue nil
