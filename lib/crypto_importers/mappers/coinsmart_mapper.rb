@@ -19,11 +19,13 @@ class CoinsmartMapper < BaseMapper
                  eligible: ->(mapped, row) { row['Reference Type'] == 'Trade' },
                },
                process: ->(mapped, raw, _) do
-                 (mapped[:skip] = true) && return if raw['Product']&.match(/^Total/)
-                 # will cause a warning looks like a bad trade: -97.3684872975 CAD -> 0.00877108 BTC (2019-10-13 00:35:02 UTC) coinsmart-transactions
+
+                 (mapped[:skip] = true) && return if raw['']&.match(/^Total/)
+                 mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
+                 # will cause a warning:
+                 # looks like a bad trade: -97.3684872975 CAD -> 0.00877108
                  # But it is harmless
                  mapped[:amount] = -(mapped[:amount].clean_d) if raw['Debit']
-                 mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
                end
              }
            ]
