@@ -13,6 +13,7 @@ class CoinmetroMapper < BaseMapper
         to_amount: 'Amount',
         to_currency: 'Currency',
 
+        # When raw['Amount'] > 0 than we take coins from raw["Other Currency"] (which is negative)
         from_amount: 'Other Amount',
         from_currency: 'Other Currency',
 
@@ -23,7 +24,7 @@ class CoinmetroMapper < BaseMapper
         # for deposit and withdrawal we do not need custom logic
         return unless raw['Description']&.match(/Order/)
 
-        # Skip duplicate trade rows in XCM file (each trade appears twice with opposite signs)
+        # Skip duplicate trade. We only need rows where raw['Amount'] > 0
         (mapped[:skip] = true) && return if raw['Amount'].clean_d < 0
       end
     }
