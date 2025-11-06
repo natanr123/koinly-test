@@ -24,7 +24,7 @@ class CoinsmartMapper < BaseMapper
                  mapped[:label] = Txn::COST if raw['Transaction Type'] == 'Fee'
                  # negative amount will cause a warning when resolve_groups is running:
                  # looks like a bad trade: -97.3684872975 CAD -> 0.00877108
-                 # But it is harmless
+                 # But it is harmless. (same warning shown for anxpro spec)
                  mapped[:amount] = -(mapped[:amount].clean_d) if raw['Debit']
                end
              }
