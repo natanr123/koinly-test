@@ -276,13 +276,11 @@ class BaseMapper
           row[:from_amount] = row[:from_amount].clean_d.abs + row[:fee_amount].clean_d.abs
           row.delete(:fee_currency)
         else
-          puts '11111111111111111111111'
           create_separate_fee_txn = true
         end
       elsif row[:from_currency].blank? && row[:to_currency].present?
         # for deposits we will always create a separate txn for the fee so user can see it on his report
         row[:fee_currency] = row[:to_currency] if row[:fee_currency].blank?
-        puts '2222222222222222222'
 
         create_separate_fee_txn = true
       end
@@ -541,14 +539,9 @@ class BaseMapper
   end
 
   def resolve_groups(group, on_conflict)
-    puts 'ggggggggggggggggggggggggggg'
-    puts group
     fee = group.select { |x| x[:label] == Txn::COST }
     from = group.select { |x| x[:from_currency].present? && x[:label] != Txn::COST }
     to = group.select { |x| x[:to_currency].present? }
-
-    puts "fffffff"
-    puts fee
 
     if (group[-1][:date].to_i - group[0][:date].to_i) > 2.days
       log_error("group dates are too far apart", mapping: mapping[:id], group: group.map { |x| x[:external_data] }.take(5))
